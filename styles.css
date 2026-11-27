@@ -29,13 +29,12 @@ body{padding-top:64px}
 .nav-resources{margin-left:auto;display:flex;align-items:center;gap:26px;font:18px Georgia,serif;white-space:nowrap}
 .nav-resources a{display:inline-flex;align-items:center;gap:8px}
 .nav-resources a:hover{color:#80374c}
-.nav-badge{font:10px monospace;letter-spacing:1px;border:1px solid #d6d8ce;border-radius:20px;padding:4px 7px;color:#8e9187}
 .citation-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}
 #copy-citation{padding:8px 16px;border:1px solid #ccd5c9;border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
 .citation{white-space:pre-wrap;overflow-wrap:anywhere;padding:24px;background:#eef1e9;border:1px solid #dfe4dc;border-radius:6px;font:13px/1.8 monospace}
 .citation-note,.copy-status{font-size:13px;color:var(--muted);line-height:1.6}
 .copy-status{min-height:1.6em}
-@media(max-width:700px){.header .nav{width:calc(100% - 32px);gap:14px}.header .wordmark{font-size:21px}.nav-resources{gap:14px;font-size:15px}.nav-badge{display:none}.section-menu summary{font-size:13px;gap:5px}#current-section{max-width:85px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:700px){.header .nav{width:calc(100% - 32px);gap:14px}.header .wordmark{font-size:21px}.nav-resources{gap:14px;font-size:15px}.section-menu summary{font-size:13px;gap:5px}#current-section{max-width:85px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:360px){.header .nav{width:calc(100% - 24px);gap:10px}.nav-resources{gap:10px;font-size:14px}.header .wordmark{font-size:19px}#current-section{max-width:64px}}
 
 /* Fade the actual video edges, including when its width is below the viewport. */
