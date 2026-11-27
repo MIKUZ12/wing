@@ -24,7 +24,7 @@
 - `main.pdf`：论文下载文件。
 - `wing_demo.MOV`：原始素材，已加入 `.gitignore`，不必上传。
 
-顶栏固定显示 Paper（当前 PDF）、Code（Coming soon）和 BibTeX，并随滚动更新章节名称。BibTeX 暂按 Manuscript 提供，未填写尚未确认的年份、arXiv 编号或发表信息；确认后再补充。
+顶栏固定显示 Paper（当前 PDF）、Code（[GitHub 仓库](https://github.com/MIKUZ12/WING_code)）和 BibTeX，并随滚动更新章节名称。BibTeX 暂按 Manuscript 提供，未填写尚未确认的年份、arXiv 编号或发表信息；确认后再补充。
 
 ## GitHub Pages 发布
 
