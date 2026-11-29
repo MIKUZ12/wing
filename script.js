@@ -1,58 +1,5 @@
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-function initEditorialHero() {
-  const video = document.querySelector('#hero-video');
-  const still = document.querySelector('#hero-still');
-  const toggle = document.querySelector('#video-toggle');
-  const icon = toggle.querySelector('.editorial-control-icon');
-  const label = toggle.querySelector('.editorial-control-label');
-  video.controls = false;
-  toggle.hidden = false;
-
-  function updateControl() {
-    if (video.ended) {
-      icon.textContent = '↻';
-      label.textContent = 'Replay animation';
-    } else {
-      icon.textContent = video.paused ? '▶' : 'Ⅱ';
-      label.textContent = video.paused ? 'Play animation' : 'Pause animation';
-    }
-  }
-  function play() {
-    if (video.ended) video.currentTime = 0;
-    video.play().catch(() => {
-      if (video.paused && video.currentTime === 0) still.hidden = false;
-      updateControl();
-    });
-  }
-  function applyMotionPreference() {
-    if (reducedMotion.matches || video.ended) {
-      video.pause();
-      still.hidden = false;
-    } else {
-      play();
-    }
-    updateControl();
-  }
-
-  toggle.addEventListener('click', () => {
-    if (video.paused || video.ended) play();
-    else video.pause();
-  });
-  video.addEventListener('playing', () => {
-    still.hidden = true;
-    updateControl();
-  });
-  video.addEventListener('pause', updateControl);
-  video.addEventListener('ended', () => {
-    still.hidden = false;
-    updateControl();
-  });
-  reducedMotion.addEventListener('change', applyMotionPreference);
-  applyMotionPreference();
-}
-initEditorialHero();
-
 const sectionMenu = document.querySelector('.section-menu');
 const sectionLabel = document.querySelector('#current-section');
 const sectionLinks = [...document.querySelectorAll('.section-menu-links a')];
