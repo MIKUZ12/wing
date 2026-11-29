@@ -1,32 +1,57 @@
-const video = document.querySelector('#hero-video');
-const toggle = document.querySelector('#video-toggle');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-function updateVideoButton() {
-  if (video.ended) {
-    toggle.innerHTML = '↻ <span>Replay video</span>';
-    toggle.setAttribute('aria-label', 'Replay background video');
-    return;
-  }
-  toggle.innerHTML = video.paused ? '▶ <span>Play video</span>' : 'Ⅱ <span>Pause video</span>';
-  toggle.setAttribute('aria-label', video.paused ? 'Play background video' : 'Pause background video');
-}
-toggle.addEventListener('click', () => {
-  if (video.paused) video.play().catch(updateVideoButton);
-  else video.pause();
-});
-video.addEventListener('play', updateVideoButton);
-video.addEventListener('pause', updateVideoButton);
-video.addEventListener('ended', updateVideoButton);
-function applyMotionPreference() {
-  if (reducedMotion.matches) {
-    video.autoplay = false;
-    video.pause();
-  } else if (!video.ended) video.play().catch(updateVideoButton);
-  updateVideoButton();
-}
-reducedMotion.addEventListener('change', applyMotionPreference);
-applyMotionPreference();
 
+function initEditorialHero() {
+  const video = document.querySelector('#hero-video');
+  const still = document.querySelector('#hero-still');
+  const toggle = document.querySelector('#video-toggle');
+  const icon = toggle.querySelector('.editorial-control-icon');
+  const label = toggle.querySelector('.editorial-control-label');
+  video.controls = false;
+  toggle.hidden = false;
+
+  function updateControl() {
+    if (video.ended) {
+      icon.textContent = '↻';
+      label.textContent = 'Replay animation';
+    } else {
+      icon.textContent = video.paused ? '▶' : 'Ⅱ';
+      label.textContent = video.paused ? 'Play animation' : 'Pause animation';
+    }
+  }
+  function play() {
+    if (video.ended) video.currentTime = 0;
+    video.play().catch(() => {
+      if (video.paused && video.currentTime === 0) still.hidden = false;
+      updateControl();
+    });
+  }
+  function applyMotionPreference() {
+    if (reducedMotion.matches || video.ended) {
+      video.pause();
+      still.hidden = false;
+    } else {
+      play();
+    }
+    updateControl();
+  }
+
+  toggle.addEventListener('click', () => {
+    if (video.paused || video.ended) play();
+    else video.pause();
+  });
+  video.addEventListener('playing', () => {
+    still.hidden = true;
+    updateControl();
+  });
+  video.addEventListener('pause', updateControl);
+  video.addEventListener('ended', () => {
+    still.hidden = false;
+    updateControl();
+  });
+  reducedMotion.addEventListener('change', applyMotionPreference);
+  applyMotionPreference();
+}
+initEditorialHero();
 
 const sectionMenu = document.querySelector('.section-menu');
 const sectionLabel = document.querySelector('#current-section');
@@ -76,41 +101,6 @@ document.querySelector('#copy-citation').addEventListener('click', async () => {
   }
 });
 
-
-// Extend narrow strips of the live frame into the fading margins.
-const edgeCanvas = document.querySelector('.video-edge-extension');
-const edgeContext = edgeCanvas.getContext('2d');
-let lastEdgeFrame = -Infinity;
-function drawEdgeExtension() {
-  if (!edgeContext || video.readyState < 2) return;
-  const width = video.videoWidth;
-  const height = video.videoHeight;
-  const strip = Math.max(1, Math.round(width * .012));
-  const frame = video.getBoundingClientRect();
-  const canvas = edgeCanvas.getBoundingClientRect();
-  const scale = edgeCanvas.width / canvas.width;
-  const left = (frame.left - canvas.left) * scale;
-  const frameWidth = frame.width * scale;
-  const right = left + frameWidth;
-  edgeContext.clearRect(0, 0, edgeCanvas.width, edgeCanvas.height);
-  edgeContext.drawImage(video, 0, 0, width, height, left, 0, frameWidth, 540);
-  if (left > 0) edgeContext.drawImage(video, 0, 0, strip, height, 0, 0, left, 540);
-  if (right < edgeCanvas.width) edgeContext.drawImage(video, width - strip, 0, strip, height, right, 0, edgeCanvas.width - right, 540);
-}
-if ('requestVideoFrameCallback' in video) {
-  const updateEdges = (now) => {
-    if (now - lastEdgeFrame > 80 || video.paused || video.ended) {
-      drawEdgeExtension();
-      lastEdgeFrame = now;
-    }
-    video.requestVideoFrameCallback(updateEdges);
-  };
-  video.requestVideoFrameCallback(updateEdges);
-} else video.addEventListener('timeupdate', drawEdgeExtension);
-['loadeddata', 'seeked', 'pause', 'ended'].forEach(event => video.addEventListener(event, drawEdgeExtension));
-drawEdgeExtension();
-
-window.addEventListener('resize', drawEdgeExtension);
 
 const comparison = document.querySelector('.benchmark-comparison');
 const benchmarkRows = [...document.querySelectorAll('.benchmark-row')];
