@@ -10,7 +10,8 @@
   const ns = 'http://www.w3.org/2000/svg';
   if (!hero.animate || !boards[0].setCurrentTime) return;
 
-  let clock;
+  let playback;
+  let finishTimer;
   let effects = [];
   let artRequest;
   let movingArt = false;
@@ -19,12 +20,17 @@
     hero.dataset.motion = name;
     toggle.textContent = label;
   }
+  function elapsed() {
+    const current = playback.started === null ? 0 : performance.now() - playback.started;
+    return Math.min(duration, playback.position + current);
+  }
+  function scheduleEnd() {
+    clearTimeout(finishTimer);
+    finishTimer = setTimeout(() => hold(), duration - elapsed());
+  }
   function hold(name = 'finished') {
-    if (clock) {
-      clock.onfinish = null;
-      clock.cancel();
-      clock = null;
-    }
+    clearTimeout(finishTimer);
+    playback = null;
     for (const effect of effects) effect.cancel();
     effects = [];
     if (movingArt) {
@@ -104,7 +110,7 @@
   }
   function syncArt() {
     if (!movingArt) return;
-    const seconds = (clock.currentTime || 0) / 1000;
+    const seconds = elapsed() / 1000;
     for (const board of boards) {
       board.pauseAnimations();
       board.setCurrentTime(seconds);
@@ -112,6 +118,8 @@
     }
   }
   function start() {
+    const session = {position:0, started:performance.now()};
+    playback = session;
     appear(hero.querySelector('.editorial-kicker'), .2, .97, .35);
     appear(hero.querySelector('.editorial-masthead'), .25, 1.85, .28);
     appear(hero.querySelector('.editorial-title'), .9, 2.9, .12);
@@ -123,12 +131,10 @@
       appear(boards[i], from, from + .18);
       appear(figure.querySelector('figcaption'), from + .14, from + .64);
     });
-    clock = hero.animate([{}, {}], {duration});
-    clock.onfinish = () => hold();
     state('playing', 'Pause animation');
-    const currentClock = clock;
+    scheduleEnd();
     loadArt().then(scenes => {
-      if (!scenes || clock !== currentClock) return;
+      if (!scenes || playback !== session) return;
       boards.forEach((board, i) => {
         board.pauseAnimations();
         board.replaceChildren(scenes[i].cloneNode(true));
@@ -139,18 +145,37 @@
   }
   toggle.hidden = false;
   toggle.addEventListener('click', () => {
-    if (!clock) { start(); return; }
+    if (!playback) { start(); return; }
     if (hero.dataset.motion === 'playing') {
-      clock.pause();
-      for (const effect of effects) effect.pause();
+      playback.position = elapsed();
+      playback.started = null;
+      clearTimeout(finishTimer);
+      for (const effect of effects) {
+        effect.pause();
+        effect.currentTime = playback.position;
+      }
       state('paused', 'Play animation');
     } else {
-      clock.play();
-      for (const effect of effects) effect.play();
+      playback.started = performance.now();
+      for (const effect of effects) {
+        effect.currentTime = playback.position;
+        effect.play();
+      }
       state('playing', 'Pause animation');
+      scheduleEnd();
     }
     syncArt();
   });
+  function restoreVisiblePage() {
+    if (document.hidden || !playback || playback.started === null) return;
+    const time = elapsed();
+    if (time >= duration) { hold(); return; }
+    for (const effect of effects) effect.currentTime = time;
+    syncArt();
+    scheduleEnd();
+  }
+  document.addEventListener('visibilitychange', restoreVisiblePage);
+  window.addEventListener('pageshow', restoreVisiblePage);
   preference.addEventListener('change', event => {
     if (event.matches) hold('still');
     else if (hero.dataset.motion === 'still') start();
